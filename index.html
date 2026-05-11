@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Ultimate Study Quest 5000</title>
+    <style>
+        :root {
+            --primary: #007aff;
+            --bg-color: #f2f2f7;
+            --card-bg: rgba(255, 255, 255, 0.9);
+            --text-main: #1c1c1e;
+            --text-sub: #8e8e93;
+            --color-english: #ff3b30;
+            --color-math: #007aff;
+            --color-japanese: #ff2d55;
+            --color-science: #34c759;
+            --color-social: #ff9500;
+            --color-none: #8e8e93;
+        }
+
+        * { box-sizing: border-box; font-family: -apple-system, "SF Pro Display", sans-serif; -webkit-tap-highlight-color: transparent; }
+        body { margin: 0; padding: 0; background-color: var(--bg-color); color: var(--text-main); transition: background 1s ease; min-height: 100vh; overflow-x: hidden; }
+        
+        .container { padding: 20px; max-width: 600px; margin: 0 auto; padding-bottom: 120px; }
+        .card { background: var(--card-bg); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); border-radius: 24px; padding: 20px; margin-bottom: 20px; box-shadow: 0 8px 32px rgba(0,0,0,0.1); border: 1px solid rgba(255,255,255,0.4); }
+        
+        /* Header Profile */
+        .profile-btn { text-align: left; background: var(--card-bg); padding: 18px; border-radius: 22px; width: 100%; display: flex; justify-content: space-between; align-items: center; border: 1px solid rgba(255,255,255,0.5); cursor: pointer; }
+        .level-badge { font-size: 32px; font-weight: 900; color: var(--primary); letter-spacing: -1px; }
+        .title-badge { font-size: 14px; font-weight: 700; color: #fff; background: var(--primary); padding: 4px 12px; border-radius: 8px; margin-bottom: 6px; display: inline-block; box-shadow: 0 4px 10px rgba(0,122,255,0.3); }
+        .exp-bar-bg { background: rgba(0,0,0,0.05); height: 12px; border-radius: 6px; margin-top: 12px; width: 100%; overflow: hidden; position: relative; }
+        .exp-bar-fill { background: linear-gradient(90deg, #007aff, #5ac8fa, #007aff); background-size: 200% 100%; animation: shine 3s linear infinite; height: 100%; transition: width 0.6s cubic-bezier(0.23, 1, 0.32, 1); }
+        @keyframes shine { 0% { background-position: 100% 0%; } 100% { background-position: -100% 0%; } }
+
+        /* Timer UI */
+        .timer-display { font-size: 88px; font-weight: 900; font-variant-numeric: tabular-nums; text-align: center; margin: 40px 0; color: var(--text-main); text-shadow: 0 10px 20px rgba(0,0,0,0.05); letter-spacing: -4px; }
+        .mode-title { text-align: center; font-size: 16px; font-weight: 800; color: var(--primary); letter-spacing: 2px; }
+        
+        /* Controls */
+        .btn { border: none; padding: 18px; border-radius: 20px; font-size: 17px; font-weight: 800; cursor: pointer; transition: 0.2s; width: 100%; display: flex; align-items: center; justify-content: center; gap: 10px; box-shadow: 0 6px 20px rgba(0,0,0,0.1); }
+        .btn:active { transform: scale(0.94); opacity: 0.8; }
+        .btn-primary { background: var(--primary); color: white; }
+        .btn-danger { background: #ff3b30; color: white; }
+        .btn-secondary { background: #e5e5ea; color: var(--text-main); box-shadow: none; }
+        .btn-group { display: flex; gap: 12px; margin-bottom: 20px; }
+        
+        select.custom-select { width: 100%; padding: 18px; border-radius: 18px; border: 1px solid #d1d1d6; font-size: 16px; margin-bottom: 20px; background: white; appearance: none; font-weight: 700; color: var(--text-main); cursor: pointer; }
+
+        /* Stats Chart */
+        .chart-frame { height: 240px; display: flex; align-items: flex-end; gap: 12px; padding-top: 30px; }
+        .chart-bar { flex: 1; display: flex; flex-direction: column-reverse; height: 100%; position: relative; cursor: pointer; }
+        .bar-seg { width: 100%; border-radius: 6px; transition: height 0.7s ease; margin-top: 2px; }
+        .bar-date { text-align: center; font-size: 11px; color: var(--text-sub); margin-top: 12px; font-weight: 800; }
+        
+        /* Stats Details */
+        .stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 20px; }
+        .stat-card { background: var(--card-bg); padding: 20px; border-radius: 22px; text-align: center; border: 1px solid rgba(255,255,255,0.6); }
+        .stat-num { font-size: 24px; font-weight: 900; color: var(--primary); margin-top: 4px; }
+        .stat-label { font-size: 12px; color: var(--text-sub); font-weight: 700; text-transform: uppercase; }
+
+        /* Background Selector */
+        .bg-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; max-height: 450px; overflow-y: auto; padding: 10px; }
+        .bg-thumb { height: 75px; border-radius: 16px; border: 4px solid transparent; cursor: pointer; position: relative; transition: 0.3s; box-shadow: 0 4px 10px rgba(0,0,0,0.1); }
+        .bg-thumb.locked::after { content: '🔒'; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); font-size: 18px; }
+        .bg-thumb.selected { border-color: var(--primary); transform: scale(1.05); }
+
+        /* Navigation */
+        .nav { position: fixed; bottom: 0; left: 0; right: 0; background: rgba(255,255,255,0.85); backdrop-filter: blur(25px); -webkit-backdrop-filter: blur(25px); padding: 15px 25px; padding-bottom: calc(15px + env(safe-area-inset-bottom)); display: flex; justify-content: space-around; border-top: 1px solid rgba(0,0,0,0.05); z-index: 1000; }
+        .nav-btn { color: var(--text-sub); font-size: 11px; text-align: center; cursor: pointer; font-weight: 800; text-decoration: none; transition: 0.2s; }
+        .nav-btn.active { color: var(--primary); }
+        .nav-icon { font-size: 24px; display: block; margin-bottom: 5px; }
+
+        /* Views */
+        .view { display: none; animation: viewFade 0.4s ease-out; }
+        .view.active { display: block; }
+        @keyframes viewFade { from { opacity: 0; transform: translateY(15px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* Subject Classes */
+        .sub-eng { background: var(--color-english); }
+        .sub-math { background: var(--color-math); }
+        .sub-jap { background: var(--color-japanese); }
+        .sub-sci { background: var(--color-science); }
+        .sub-soc { background: var(--color-social); }
+        .sub-none { background: var(--color-none); }
+
+        #dynamic-styles { display: none; }
+    </style>
+</head>
+<body>
+
+<style id="dynamic-styles"></style>
+
+<div class="container">
+    <!-- Global Header -->
+    <div class="card" onclick="switchView('profile')">
+        <div class="profile-btn">
+            <div style="flex: 1;">
+                <span id="ui-title-badge" class="title-badge">見習い学習者</span><br>
+                <span class="level-badge">Lv. <span id="ui-level">1</span></span>
+                <div style="font-size: 11px; color: var(--text-sub); font-weight: 800; margin-top: 4px;">NEXT LV: <span id="ui-next-min">1</span> min</div>
+            </div>
+            <div style="width: 40%;">
+                <div class="exp-bar-bg"><div id="ui-exp-fill" class="exp-bar-fill" style="width: 0%;"></div></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- HOME VIEW -->
+    <div id="view-home" class="view active">
+        <div class="btn-group">
+            <button class="btn btn-primary" onclick="setupTimer('stopwatch')">⏱ 計測スタート</button>
+            <button class="btn btn-danger" onclick="setupTimer('pomodoro')">🍅 ポモドーロ</button>
+        </div>
+        <div class="card" onclick="switchView('stats')">
+            <h3 style="margin:0 0 15px 0; font-size: 15px; font-weight: 800;">週間の学習ログ</h3>
+            <div id="weekly-chart" class="chart-frame"></div>
+        </div>
+    </div>
+
+    <!-- TIMER VIEW -->
+    <div id="view-timer" class="view">
+        <div class="card">
+            <div id="timer-mode-label" class="mode-title">READY</div>
+            <div id="timer-display" class="timer-display">00:00:00</div>
+            
+            <select id="timer-subject" class="custom-select" onchange="syncSubject()">
+                <option value="英語">📘 英語</option>
+                <option value="数学">📐 数学</option>
+                <option value="国語">📕 国語</option>
+                <option value="理科">🧪 理科</option>
+                <option value="社会">🌍 社会</option>
+                <option value="指定なし">⚪️ 指定なし</option>
+            </select>
+
+            <div class="btn-group">
+                <button id="btn-start" class="btn btn-primary" onclick="triggerTimer()">開始</button>
+                <button id="btn-pause" class="btn btn-secondary" onclick="pauseTimer()" style="display:none;">一時停止</button>
+                <button id="btn-stop" class="btn btn-danger" onclick="stopTimer()" style="display:none;">終了</button>
+            </div>
+            <button id="btn-extend" class="btn btn-secondary" onclick="addPomoExtra()" style="display:none; margin-top:10px;">＋ 5分延長</button>
+        </div>
+    </div>
+
+    <!-- STATS VIEW -->
+    <div id="view-stats" class="view">
+        <div class="stats-grid">
+            <div class="stat-card"><div class="stat-label">TOTAL</div><div id="st-total" class="stat-num">0h</div></div>
+            <div class="stat-card"><div class="stat-label">TODAY</div><div id="st-today" class="stat-num">0h</div></div>
+            <div class="stat-card"><div class="stat-label">BEST DAY</div><div id="st-best" class="stat-num">0h</div></div>
+            <div class="stat-card"><div class="stat-label">STREAK</div><div id="st-streak" class="stat-num">0日</div></div>
+        </div>
+        <div class="card">
+            <h3 id="cal-title" style="margin-top:0; font-size: 16px;">2026年</h3>
+            <div id="cal-detail" style="font-size: 12px; color: var(--primary); font-weight: 800; margin-bottom: 10px; min-height: 14px;"></div>
+            <div id="cal-grid" style="display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; text-align: center;">
+                <!-- JS Inject -->
+            </div>
+        </div>
+    </div>
+
+    <!-- PROFILE VIEW -->
+    <div id="view-profile" class="view">
+        <div class="card">
+            <h3 style="margin:0 0 10px 0; font-size: 16px;">称号の変更</h3>
+            <select id="title-select" class="custom-select" onchange="updateActiveTitle()"></select>
+        </div>
+        <div class="card">
+            <h3 style="margin:0 0 10px 0; font-size: 16px;">背景テーマの選択</h3>
+            <div id="bg-grid" class="bg-grid"></div>
+        </div>
+    </div>
+</div>
+
+<div class="nav">
+    <div id="nav-home" class="nav-btn active" onclick="switchView('home')"><span class="nav-icon">🏠</span>HOME</div>
+    <div id="nav-stats" class="nav-btn" onclick="switchView('stats')"><span class="nav-icon">📊</span>STATS</div>
+    <div id="nav-profile" class="nav-btn" onclick="switchView('profile')"><span class="nav-icon">👤</span>PROFILE</div>
+</div>
+
+<script>
+/**
+ * 称号データマスター (全レベル帯対応オリジナル)
+ */
+const TITLES = [
+    "見習い学習者", "学びの門下生", "知識の拾い人", "静かなる追求者", "鉄の意志を持つ者", // 1-20
+    "青銅の探求者", "学びの開拓者", "未踏の挑戦者", "集中力の練達者", "不屈の学徒", // 21-40
+    "白銀の博識家", "真理の観測者", "智慧の種を持つ者", "思考の冒険家", "黄金の到達者", // 41-60
+    "星霜の記録者", "静寂の哲学者", "深淵を覗く者", "光り輝く賢者", "理の守護者", // 61-80
+    "天球の魔導師", "因果の解読者", "時空の旅人", "聖域の学者", "至高の覇者", // 81-100
+    "紅蓮の執行者", "蒼穹の支配者", "翡翠の案内人", "琥珀の賢者", "紫電の求道者",
+    "次元の観測点", "無双の努力家", "悟りの開拓者", "概念の破壊者", "虚空の支配者",
+    "神話の語り手", "全知の眼を持つ者", "理外の裁定者", "深淵の思索者", "不滅の聖騎士",
+    "極光の賢者", "宇宙の記述士", "星々を導く者", "真理の完成者", "究極神オムニサイエンス"
+];
+// 5000レベルまでのバリエーションを生成
+const PREFIX = ["真なる", "不滅の", "光輝の", "伝説の", "神聖なる", "深淵の", "究極の", "概念の", "異次元の", "全知全能の"];
+const NOUN = ["賢者", "覇者", "守護者", "観測者", "超越者", "支配者", "王", "神", "概念", "特異点"];
+const ALL_TITLES = [...TITLES];
+for(let p of PREFIX) {
+    for(let n of NOUN) {
+        if(ALL_TITLES.length < 500) ALL_TITLES.push(p + n);
+    }
+}
+
+/** 
+ * アプリデータ管理
+ */
+let db = {
+    lv: 1, expSec: 0, title: "見習い学習者", bg: "bg-1",
+    total: 0, best: 0, streak: 0, lastDate: null, history: {},
+    timer: { on: false, mode: null, sub: "英語", start: 0, acc: 0, phase: 'study', pStart: 0, pTarget: 25 * 60 }
+};
+
+const SUB_MAP = {"英語":"sub-eng", "数学":"sub-math", "国語":"sub-jap", "理科":"sub-sci", "社会":"sub-soc", "指定なし":"sub-none"};
+
+/**
+ * 初期化 & セーブ・ロード
+ */
+function save() { localStorage.setItem('UltimateStudyData', JSON.stringify(db)); updateGlobalUI(); }
+function load() {
+    let raw = localStorage.getItem('UltimateStudyData');
+    if(raw) db = JSON.parse(raw);
+}
+
+function getToday() { return new Date().toISOString().split('T')[0]; }
+
+/**
+ * レベル計算ロジック (10以降は1時間1レべ、最大5000)
+ */
+function getLv(sec) {
+    let min = Math.floor(sec / 60);
+    if(min < 1) return 1; if(min < 6) return 2; if(min < 16) return 3; if(min < 31) return 4;
+    if(min < 51) return 5; if(min < 76) return 6; if(min < 106) return 7; if(min < 146) return 8; if(min < 196) return 9;
+    return Math.min(5000, 10 + Math.floor((min - 196) / 60));
+}
+
+function getNextMin(lv) {
+    const base = [0, 1, 6, 16, 31, 51, 76, 106, 146, 196];
+    if(lv < 10) return base[lv];
+    return 196 + (lv - 9) * 60;
+}
+
+/**
+ * 背景・称号の解放ロジック
+ */
+const BG_LVS = [1];
+for(let i=5; i<=100; i+=5) BG_LVS.push(i);
+for(let i=120; i<=1000; i+=20) BG_LVS.push(i);
+for(let i=1100; i<=5000; i+=100) BG_LVS.push(i);
+
+function generateStyles() {
+    let css = "";
+    BG_LVS.forEach((l, i) => {
+        let name = `bg-${l}`;
+        let g = "";
+        if(i === 0) g = "#f2f2f7";
+        else if(i < 15) g = `linear-gradient(135deg, hsl(${i*24}, 50%, 90%), #fff)`;
+        else if(i < 40) g = `linear-gradient(135deg, hsl(${i*12}, 70%, 85%), hsl(${i*12+40}, 60%, 75%))`;
+        else if(i < 70) g = `linear-gradient(45deg, hsl(${i*8}, 80%, 75%), hsl(${i*8+60}, 80%, 55%))`;
+        else g = `linear-gradient(160deg, hsl(${i*5}, 90%, 60%), hsl(${i*5+120}, 85%, 40%), hsl(${i*5+240}, 90%, 60%))`;
+        css += `.${name} { background: ${g} fixed !important; }\n`;
+    });
+    document.getElementById('dynamic-styles').innerHTML = css;
+}
+
+/**
+ * タイマー処理
+ */
+let heartbeat;
+function syncTime() {
+    if(!db.timer.on) return;
+    let now = Math.floor(Date.now() / 1000);
+    if(db.timer.mode === 'stopwatch') {
+        let currentAcc = db.timer.acc + (now - db.timer.start);
+        document.getElementById('timer-display').innerText = formatHMS(currentAcc);
+    } else {
+        let remain = db.timer.pTarget - (now - db.timer.pStart);
+        if(remain <= 0) {
+            triggerBeep();
+            if(db.timer.phase === 'study') {
+                logTime(db.timer.sub, db.timer.pTarget);
+                db.timer.phase = 'break';
+                db.timer.pTarget = 5 * 60;
+                document.getElementById('timer-mode-label').innerText = "REST TIME";
+            } else {
+                db.timer.phase = 'study';
+                db.timer.pTarget = 25 * 60;
+                document.getElementById('timer-mode-label').innerText = "STUDY TIME";
+            }
+            db.timer.pStart = now;
+            remain = db.timer.pTarget;
+            save();
+        }
+        document.getElementById('timer-display').innerText = formatHMS(remain);
+    }
+}
+
+function triggerTimer() {
+    let now = Math.floor(Date.now() / 1000);
+    db.timer.on = true;
+    db.timer.sub = document.getElementById('timer-subject').value;
+    db.timer.start = now;
+    if(db.timer.mode === 'pomodoro') {
+        db.timer.pStart = now;
+        document.getElementById('btn-extend').style.display = 'block';
+    }
+    document.getElementById('btn-start').style.display = 'none';
+    document.getElementById('btn-pause').style.display = 'flex';
+    document.getElementById('btn-stop').style.display = 'flex';
+    save();
+    heartbeat = setInterval(syncTime, 1000);
+}
+
+function pauseTimer() {
+    let now = Math.floor(Date.now() / 1000);
+    db.timer.on = false;
+    clearInterval(heartbeat);
+    if(db.timer.mode === 'stopwatch') db.timer.acc += (now - db.timer.start);
+    else db.timer.pTarget -= (now - db.timer.pStart);
+    document.getElementById('btn-start').innerText = "再開";
+    document.getElementById('btn-start').style.display = 'flex';
+    document.getElementById('btn-pause').style.display = 'none';
+    save();
+}
+
+function stopTimer() {
+    pauseTimer();
+    if(db.timer.mode === 'stopwatch') logTime(db.timer.sub, db.timer.acc);
+    db.timer = { on: false, mode: null, sub: "英語", start: 0, acc: 0, phase: 'study', pStart: 0, pTarget: 25 * 60 };
+    save();
+    switchView('home');
+}
+
+function logTime(sub, sec) {
+    if(sec <= 0) return;
+    let today = getToday();
+    if(db.lastDate !== today) {
+        db.streak = (db.lastDate && (new Date(today) - new Date(db.lastDate))/86400000 === 1) ? db.streak + 1 : 1;
+        db.lastDate = today;
+    }
+    if(!db.history[today]) db.history[today] = {"英語":0,"数学":0,"国語":0,"理科":0,"社会":0,"指定なし":0};
+    db.history[today][sub] += sec;
+    db.expSec += sec;
+    let daySum = Object.values(db.history[today]).reduce((a,b)=>a+b,0);
+    if(daySum > db.best) db.best = daySum;
+    db.lv = getLv(db.expSec);
+    save();
+}
+
+/** 
+ * UI描画 
+ */
+function updateGlobalUI() {
+    document.getElementById('ui-level').innerText = db.lv;
+    document.getElementById('ui-title-badge').innerText = db.title;
+    document.body.className = db.bg;
+    let curM = Math.floor(db.expSec / 60);
+    let base = getNextMin(db.lv - 1);
+    let next = getNextMin(db.lv);
+    let pct = ((curM - base) / (next - base)) * 100;
+    document.getElementById('ui-exp-fill').style.width = `${pct}%`;
+    document.getElementById('ui-next-min').innerText = next - curM;
+}
+
+function switchView(v) {
+    document.querySelectorAll('.view').forEach(e => e.classList.remove('active'));
+    document.querySelectorAll('.nav-btn').forEach(e => e.classList.remove('active'));
+    document.getElementById('view-'+v).classList.add('active');
+    document.getElementById('nav-'+v).classList.add('active');
+    if(v === 'home') drawChart();
+    if(v === 'stats') drawStats();
+    if(v === 'profile') drawProfile();
+}
+
+function drawChart() {
+    const container = document.getElementById('weekly-chart');
+    container.innerHTML = '';
+    let max = 1, data = [];
+    for(let i=6; i>=0; i--) {
+        let d = new Date(); d.setDate(d.getDate()-i);
+        let s = d.toISOString().split('T')[0];
+        let h = db.history[s] || {};
+        let t = Object.values(h).reduce((a,b)=>a+b,0);
+        if(t > max) max = t;
+        data.push({label: ['日','月','火','水','木','金','土'][d.getDay()], h, t, s});
+    }
+    data.forEach(day => {
+        let bar = document.createElement('div'); bar.className = 'chart-bar';
+        Object.entries(day.h).forEach(([sub, sec]) => {
+            if(sec > 0) {
+                let seg = document.createElement('div');
+                seg.className = `bar-seg ${SUB_MAP[sub]}`;
+                seg.style.height = `${(sec/max)*100}%`;
+                bar.appendChild(seg);
+            }
+        });
+        let lbl = document.createElement('div'); lbl.className = 'bar-date'; lbl.innerText = day.label;
+        bar.appendChild(lbl); container.appendChild(bar);
+    });
+}
+
+function drawStats() {
+    document.getElementById('st-total').innerText = Math.floor(db.expSec/3600)+'h';
+    let todayS = Object.values(db.history[getToday()] || {}).reduce((a,b)=>a+b,0);
+    document.getElementById('st-today').innerText = Math.floor(todayS/60)+'m';
+    document.getElementById('st-best').innerText = Math.floor(db.best/3600)+'h';
+    document.getElementById('st-streak').innerText = db.streak+'日';
+    
+    const grid = document.getElementById('cal-grid'); grid.innerHTML = '';
+    const now = new Date();
+    document.getElementById('cal-title').innerText = `${now.getFullYear()}年 ${now.getMonth()+1}月`;
+    let first = new Date(now.getFullYear(), now.getMonth(), 1).getDay();
+    let total = new Date(now.getFullYear(), now.getMonth()+1, 0).getDate();
+    for(let i=0; i<first; i++) grid.appendChild(document.createElement('div'));
+    for(let d=1; d<=total; d++) {
+        let dayDiv = document.createElement('div');
+        dayDiv.innerText = d;
+        dayDiv.style.padding = "8px 0";
+        let dateStr = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+        if(db.history[dateStr]) {
+            dayDiv.style.background = "rgba(0,122,255,0.15)";
+            dayDiv.style.borderRadius = "8px";
+            dayDiv.style.fontWeight = "900";
+            dayDiv.onclick = () => {
+                let h = db.history[dateStr];
+                document.getElementById('cal-detail').innerText = Object.entries(h).filter(x=>x[1]>0).map(x=>`${x[0]}:${Math.floor(x[1]/60)}m`).join(' / ');
+            };
+        }
+        grid.appendChild(dayDiv);
+    }
+}
+
+function drawProfile() {
+    const sel = document.getElementById('title-select'); sel.innerHTML = '';
+    // 解放されている称号をすべて表示 (1レベル帯ごとではなく20レベルごとの区切りなどルールに合わせる)
+    let maxIdx = Math.floor(db.lv / 5); // 5レベルごとに新しい称号が手に入るイメージ
+    for(let i=0; i<=maxIdx && i < ALL_TITLES.length; i++) {
+        let opt = document.createElement('option');
+        opt.value = ALL_TITLES[i];
+        opt.innerText = `Lv.${i*5||1}: ${ALL_TITLES[i]}`;
+        if(db.title === ALL_TITLES[i]) opt.selected = true;
+        sel.appendChild(opt);
+    }
+    
+    const g = document.getElementById('bg-grid'); g.innerHTML = '';
+    BG_LVS.forEach(l => {
+        let d = document.createElement('div'); d.className = `bg-thumb bg-${l}`;
+        if(db.lv < l) d.classList.add('locked');
+        else {
+            if(db.bg === `bg-${l}`) d.classList.add('selected');
+            d.onclick = () => { db.bg = `bg-${l}`; save(); drawProfile(); };
+        }
+        g.appendChild(d);
+    });
+}
+
+/** ヘルパー */
+function formatHMS(s) {
+    let h = Math.floor(s/3600), m = Math.floor((s%3600)/60), sec = s%60;
+    return h>0 ? `${h}:${String(m).padStart(2,'0')}:${String(sec).padStart(2,'0')}` : `${String(m).padStart(2,'0')}:${String(sec).padStart(2,'0')}`;
+}
+function triggerBeep() {
+    let ctx = new (window.AudioContext || window.webkitAudioContext)();
+    let o = ctx.createOscillator();
+    o.connect(ctx.destination); o.start(); o.stop(ctx.currentTime + 0.8);
+}
+function setupTimer(m) {
+    db.timer.mode = m;
+    document.getElementById('timer-mode-label').innerText = m.toUpperCase();
+    document.getElementById('timer-display').innerText = (m==='stopwatch'?"00:00:00":"25:00");
+    document.getElementById('btn-start').style.display = 'flex';
+    document.getElementById('btn-pause').style.display = 'none';
+    document.getElementById('btn-stop').style.display = 'none';
+    document.getElementById('btn-extend').style.display = 'none';
+    switchView('timer');
+}
+function addPomoExtra() { db.timer.pTarget += 300; save(); }
+function updateActiveTitle() { db.title = document.getElementById('title-select').value; save(); }
+function syncSubject() { if(db.timer.on) { pauseTimer(); db.timer.sub = document.getElementById('timer-subject').value; triggerTimer(); } }
+
+window.onload = () => { generateStyles(); load(); updateGlobalUI(); switchView('home'); };
+</script>
+</body>
+</html>
